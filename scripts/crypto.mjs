@@ -10,6 +10,7 @@
 // history of the Ethereum address never enters the ledger.
 import { CRYPTO_ADDRESSES } from './site-data.mjs';
 import { existingReferences } from './donorbox.mjs';
+import { grantsToken, setting } from './config.mjs';
 
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -154,16 +155,18 @@ export function donationRow(t) {
 }
 
 export async function importCrypto({ env = process.env, days = 3, now = Date.now(), fetchImpl = fetch, log = console } = {}) {
-  const missing = ['GRANTS_BASE_ID', 'GRANTS_AIRTABLE_WRITE_TOKEN'].filter((k) => !(env[k] || '').trim());
+  const base = setting('GRANTS_BASE_ID', env);
+  const token = grantsToken(env);
+  const missing = [['GRANTS_BASE_ID', base], ['GRANTS_AIRTABLE_TOKEN', token]].filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) return { ok: false, skipped: true, missing };
-  const floor = Date.parse(`${(env.CRYPTO_IMPORT_FROM || '2027-01-01').trim()}T00:00:00Z`);
+  const floor = Date.parse(`${setting('CRYPTO_IMPORT_FROM', env) || '2027-01-01'}T00:00:00Z`);
   const sinceSec = Math.floor(Math.max(now - days * 864e5, floor) / 1000);
   if (sinceSec * 1000 > now) return { ok: true, added: 0, note: 'Import starts on CRYPTO_IMPORT_FROM.' };
   const found = [];
   const problems = [];
   for (const [key, read] of [['ethereum', ethereumTransfers], ['base', baseTransfers]]) {
     try {
-      found.push(...await read({ sinceSec, rpcUrl: env[CHAINS[key].rpcEnv], fetchImpl }));
+      found.push(...await read({ sinceSec, rpcUrl: setting(CHAINS[key].rpcEnv, env), fetchImpl }));
     } catch (error) {
       problems.push(`${key}: ${error.message}`);
     }
@@ -175,12 +178,12 @@ export async function importCrypto({ env = process.env, days = 3, now = Date.now
   }
   const valued = found.filter((t) => t.usd != null && t.usd >= 1);
   const unpriced = found.filter((t) => t.usd == null).length;
-  const have = await existingReferences({ base: env.GRANTS_BASE_ID, token: env.GRANTS_AIRTABLE_WRITE_TOKEN, fetchImpl });
+  const have = await existingReferences({ base, token, fetchImpl });
   const fresh = valued.filter((t) => !have.has(t.reference)).map(donationRow);
   for (let i = 0; i < fresh.length; i += 10) {
-    const res = await fetchImpl(`https://api.airtable.com/v0/${env.GRANTS_BASE_ID}/Donations`, {
+    const res = await fetchImpl(`https://api.airtable.com/v0/${base}/Donations`, {
       method: 'POST',
-      headers: { authorization: `Bearer ${env.GRANTS_AIRTABLE_WRITE_TOKEN}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify({ records: fresh.slice(i, i + 10).map((fields) => ({ fields })), typecast: true }),
     });
     if (!res.ok) throw new Error(`Airtable write ${res.status}`);
@@ -188,6 +191,7 @@ export async function importCrypto({ env = process.env, days = 3, now = Date.now
   for (const f of fresh) log.log(`Crypto gift added: ${f.Reference} ${f.Date} ${f.Currency} $${f.Net}`);
   if (unpriced) log.warn(`${unpriced} ETH gifts had no price. The next run retries them.`);
   for (const p of problems) log.warn(`Crypto import problem: ${p}`);
-  if (fresh.length && (env.NETLIFY_BUILD_HOOK_URL || '').startsWith('https://')) await fetchImpl(env.NETLIFY_BUILD_HOOK_URL, { method: 'POST' });
+  const hook = setting('NETLIFY_BUILD_HOOK_URL', env);
+  if (fresh.length && hook.startsWith('https://')) await fetchImpl(hook, { method: 'POST' });
   return { ok: problems.length === 0, found: found.length, added: fresh.length, unpriced, problems };
 }

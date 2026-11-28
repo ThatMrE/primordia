@@ -10,7 +10,7 @@ The page is excluded from search engines and is never cached. It reads applicant
 |---|---|
 | Nothing | Shows the fictional sample applications in `content/review-demo.json`. Decisions and scores stay in the reviewer's browser. |
 | `ANTHROPIC_API_KEY` only | Scores the sample applications with Claude. |
-| Airtable variables and `REVIEW_ACCESS_KEY` | Reads live applications, writes decisions and scores back to Airtable. Reviewers must enter the access key once per browser tab. |
+| Airtable token, Applications table and `REVIEW_ACCESS_KEY` | Reads live applications, writes decisions and scores back to Airtable. Reviewers must enter the access key once per browser tab. |
 
 Without a Claude key the deck runs a completeness check instead of an assessment. The card says so in the score badge.
 
@@ -18,9 +18,9 @@ Without a Claude key the deck runs a completeness check instead of an assessment
 
 1. In Netlify, open Site configuration, Environment variables, and add:
    - `REVIEW_ACCESS_KEY`: a long passphrase shared with the panel. Required. Without it the function refuses to read Airtable.
-   - `AIRTABLE_TOKEN`: a personal access token with `data.records:read`, `data.records:write` and `schema.bases:read` on the applications base only.
-   - `AIRTABLE_BASE_ID`, `AIRTABLE_TABLE_ID`: the applications table. Use IDs, not names.
-   - `AIRTABLE_VIEW_ID`: optional. Limit the deck to one view, for example the current cohort.
+   - `GRANTS_AIRTABLE_TOKEN`: a personal access token with `data.records:read`, `data.records:write` and `schema.bases:read` on the Primordia Grants base only.
+   - `GRANTS_BASE_ID` and `APPLICATIONS_TABLE_ID`: the Applications table. Use IDs, not names. Set `APPLICATIONS_BASE_ID` only if applications live in a different base.
+   - `APPLICATIONS_VIEW_ID`: optional. Limit the deck to one view, for example the current cohort.
    - `ANTHROPIC_API_KEY`: enables Claude scoring.
    - `REVIEW_MODEL`: optional. Defaults to `claude-opus-5-5`.
 2. Add these columns to the applications table. The function writes only the columns that exist, so add the ones you want to keep:

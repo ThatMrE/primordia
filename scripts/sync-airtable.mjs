@@ -5,20 +5,21 @@
 //
 // Environment (Netlify, build scope):
 //   GRANTS_BASE_ID          the Primordia Grants base (appqAetz00yR7g8Do)
-//   GRANTS_AIRTABLE_TOKEN   read-only token for that base (falls back to AIRTABLE_TOKEN)
+//   GRANTS_AIRTABLE_TOKEN   token for that base (read access is enough here)
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cycleFromRecord, donationFromRecord, grantFromRecord, updateFromRecord } from './site-data.mjs';
+import { grantsReadToken, setting } from './config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const content = path.join(root, 'content');
 const API = 'https://api.airtable.com/v0';
 
 export async function syncAirtable({ env = process.env, log = console } = {}) {
-  const base = (env.GRANTS_BASE_ID || '').trim();
-  const token = (env.GRANTS_AIRTABLE_TOKEN || env.AIRTABLE_TOKEN || '').trim();
+  const base = setting('GRANTS_BASE_ID', env);
+  const token = grantsReadToken(env);
   if (!base || !token) {
     log.log('Airtable sync skipped: GRANTS_BASE_ID or token not set. Using committed content JSON.');
     return { synced: false };

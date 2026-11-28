@@ -6,8 +6,10 @@
 //
 // Configuration (Netlify environment variables, never in source):
 //   REVIEW_ACCESS_KEY   shared reviewer passphrase; required when Airtable is configured
-//   AIRTABLE_TOKEN, AIRTABLE_BASE_ID, AIRTABLE_TABLE_ID   the applications table
-//   AIRTABLE_VIEW_ID    optional view to read from
+//   GRANTS_AIRTABLE_TOKEN   one read/write token for the Primordia Grants base
+//   APPLICATIONS_TABLE_ID   the Applications table; its base is APPLICATIONS_BASE_ID or GRANTS_BASE_ID
+//   APPLICATIONS_VIEW_ID    optional view to read from
+//   (AIRTABLE_TOKEN, AIRTABLE_BASE_ID, AIRTABLE_TABLE_ID, AIRTABLE_VIEW_ID still work as fallbacks.)
 //   ANTHROPIC_API_KEY   enables Claude scoring; without it a completeness heuristic runs
 //   REVIEW_MODEL        optional model override (default claude-opus-5-5)
 // Community review (workstream 06) also needs:
@@ -16,6 +18,7 @@
 //   COMMUNITY_SCORES_VISIBLE  "true" shows community scores in the panel deck (after the pilot)
 import { createHash } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
+import { firstSetting, grantsToken, setting } from '../../scripts/config.mjs';
 import {
   AIRTABLE_SCORE_FIELDS, assignReviews, communityScore, redactForCommunity, reviewScore, validateScores,
 } from '../../scripts/community-core.mjs';
@@ -24,8 +27,11 @@ import {
   heuristicScore, normaliseRecord, rankApplications, toAssessment,
 } from '../../scripts/review-core.mjs';
 
-const env = (k) => (process.env[k] || '').trim();
-const airtableConfigured = () => Boolean(env('AIRTABLE_TOKEN') && env('AIRTABLE_BASE_ID') && env('AIRTABLE_TABLE_ID'));
+const env = (k) => setting(k);
+const appsBase = () => firstSetting(['APPLICATIONS_BASE_ID', 'GRANTS_BASE_ID', 'AIRTABLE_BASE_ID']);
+const appsTable = () => firstSetting(['APPLICATIONS_TABLE_ID', 'AIRTABLE_TABLE_ID']);
+const appsView = () => firstSetting(['APPLICATIONS_VIEW_ID', 'AIRTABLE_VIEW_ID']);
+const airtableConfigured = () => Boolean(grantsToken() && appsBase() && appsTable());
 const aiConfigured = () => Boolean(env('ANTHROPIC_API_KEY'));
 const MODEL = env('REVIEW_MODEL') || 'claude-opus-5-5';
 
@@ -80,7 +86,7 @@ function timingSafeEqual(a, b) {
 
 // ---------- Airtable ----------
 const AT = 'https://api.airtable.com/v0';
-const atHeaders = () => ({ authorization: `Bearer ${env('AIRTABLE_TOKEN')}`, 'content-type': 'application/json' });
+const atHeaders = () => ({ authorization: `Bearer ${grantsToken()}`, 'content-type': 'application/json' });
 
 async function atFetch(path, init = {}) {
   const res = await fetch(`${AT}${path}`, { ...init, headers: { ...atHeaders(), ...(init.headers || {}) } });
@@ -93,9 +99,9 @@ async function fetchRecords() {
   let offset = '';
   do {
     const params = new URLSearchParams({ pageSize: '100' });
-    if (env('AIRTABLE_VIEW_ID')) params.set('view', env('AIRTABLE_VIEW_ID'));
+    if (appsView()) params.set('view', appsView());
     if (offset) params.set('offset', offset);
-    const page = await atFetch(`/${env('AIRTABLE_BASE_ID')}/${env('AIRTABLE_TABLE_ID')}?${params}`);
+    const page = await atFetch(`/${appsBase()}/${appsTable()}?${params}`);
     records.push(...page.records);
     offset = page.offset || '';
   } while (offset);
@@ -103,14 +109,14 @@ async function fetchRecords() {
 }
 
 async function fetchRecord(id) {
-  return atFetch(`/${env('AIRTABLE_BASE_ID')}/${env('AIRTABLE_TABLE_ID')}/${id}`);
+  return atFetch(`/${appsBase()}/${appsTable()}/${id}`);
 }
 
 let fieldNamesCache = null;
 async function tableFieldNames() {
   if (fieldNamesCache) return fieldNamesCache;
-  const meta = await atFetch(`/meta/bases/${env('AIRTABLE_BASE_ID')}/tables`);
-  const table = meta.tables.find((t) => t.id === env('AIRTABLE_TABLE_ID') || t.name === env('AIRTABLE_TABLE_ID'));
+  const meta = await atFetch(`/meta/bases/${appsBase()}/tables`);
+  const table = meta.tables.find((t) => t.id === appsTable() || t.name === appsTable());
   if (!table) throw new Error('Applications table not found in the base.');
   fieldNamesCache = table.fields.map((f) => f.name);
   return fieldNamesCache;
@@ -118,7 +124,7 @@ async function tableFieldNames() {
 
 async function updateRecord(id, fields) {
   if (!Object.keys(fields).length) return { skipped: true };
-  await atFetch(`/${env('AIRTABLE_BASE_ID')}/${env('AIRTABLE_TABLE_ID')}/${id}`, {
+  await atFetch(`/${appsBase()}/${appsTable()}/${id}`, {
     method: 'PATCH',
     body: JSON.stringify({ fields, typecast: true }),
   });
@@ -196,7 +202,7 @@ async function assessWithClaude(app) {
 }
 
 // ---------- community review ----------
-const communityConfigured = () => Boolean(env('GRANTS_BASE_ID') && env('GRANTS_AIRTABLE_WRITE_TOKEN'));
+const communityConfigured = () => Boolean(env('GRANTS_BASE_ID') && grantsToken());
 const cycleLabel = () => env('COMMUNITY_CYCLE') || new Date().toISOString().slice(0, 7);
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 const httpError = (message, status) => Object.assign(new Error(message), { status });
@@ -204,7 +210,7 @@ const formulaString = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, 
 
 async function gFetch(pathAndQuery, init = {}) {
   const res = await fetch(`${AT}/${env('GRANTS_BASE_ID')}/${pathAndQuery}`, {
-    ...init, headers: { authorization: `Bearer ${env('GRANTS_AIRTABLE_WRITE_TOKEN')}`, 'content-type': 'application/json' },
+    ...init, headers: { authorization: `Bearer ${grantsToken()}`, 'content-type': 'application/json' },
   });
   if (!res.ok) throw new Error(`Airtable ${res.status}: ${(await res.text()).slice(0, 200)}`);
   return res.json();

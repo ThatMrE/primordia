@@ -17,32 +17,38 @@ This guide covers the live setup and the monthly routine. The plan behind it is 
 
 ## The Airtable base
 
-Base: **Primordia Grants** (`appqAetz00yR7g8Do`), in your Airtable workspace. Tables: Grants, Updates, Cycles, Donations, Reviewers, Reviews, Settings. The seven Cohort 01 projects and the Cohort 01 cycle row are already in it.
+Base: **Primordia Grants** (`appqAetz00yR7g8Do`), in your Airtable workspace. Tables: Applications, Grants, Updates, Cycles, Donations, Reviewers, Reviews, Settings. The seven Cohort 01 projects and the Cohort 01 cycle row are already in it.
 
-Applications stay where they are today. The review deck reads them through `AIRTABLE_BASE_ID` and `AIRTABLE_TABLE_ID`.
+The review deck reads the Applications table in this base through `APPLICATIONS_TABLE_ID`.
 
 ## Netlify settings
 
 Set these in Netlify, Site configuration, Environment variables. Never put a value in the repository or in chat.
 
-| Variable | Scope | Value |
+| Variable | Value | Who sets it |
 |---|---|---|
-| `GRANTS_BASE_ID` | Builds, Functions | `appqAetz00yR7g8Do` |
-| `GRANTS_AIRTABLE_TOKEN` | Builds | Airtable token with `data.records:read` on the Primordia Grants base only |
-| `GRANTS_AIRTABLE_WRITE_TOKEN` | Functions | Airtable token with `data.records:read` and `data.records:write` on the Primordia Grants base only |
-| `DONORBOX_EMAIL` | Functions | The Donorbox organization login email |
-| `DONORBOX_API_KEY` | Functions | From Donorbox, API and Zapier add-on |
-| `DONORBOX_WEBHOOK_TOKEN` | Functions | A long random string you make |
-| `NETLIFY_BUILD_HOOK_URL` | Functions | A build hook for `main`, from Netlify, Build and deploy, Build hooks |
-| `COMMUNITY_CYCLE` | Functions | The open cycle, for example `2027-01` |
-| `CRYPTO_IMPORT_FROM` | Functions | First day the crypto import reads, for example `2027-01-01`. Default `2027-01-01`. |
-| `ETH_RPC_URL`, `BASE_RPC_URL` | Functions | Optional. A private node URL if the free public nodes stop answering. |
-| `COMMUNITY_SCORES_VISIBLE` | Functions | Leave unset during the pilot. Set to `true` after the go decision. |
-| `REVIEW_ACCESS_KEY`, `AIRTABLE_*`, `ANTHROPIC_API_KEY` | Functions | As in `docs/REVIEW-DECK.md` |
+| `GRANTS_BASE_ID` | `appqAetz00yR7g8Do` | Set |
+| `APPLICATIONS_TABLE_ID` | `tblD8w32m7Pp0zA81`, the Applications table in that base | Set |
+| `GRANTS_AIRTABLE_TOKEN` | One Airtable token with `data.records:read`, `data.records:write` and `schema.bases:read` on the Primordia Grants base only | You |
+| `REVIEW_ACCESS_KEY` | The panel passphrase for `/review`. Read it in Netlify and share it with the panel. | Set |
+| `DONORBOX_EMAIL` | The Donorbox organization login email | You |
+| `DONORBOX_API_KEY` | From Donorbox, API and Zapier add-on | You |
+| `DONORBOX_WEBHOOK_TOKEN` | Random. Goes at the end of the webhook URL in Donorbox. | Set |
+| `NETLIFY_BUILD_HOOK_URL` | A build hook for `main`, from Netlify, Build and deploy, Build hooks | You |
+| `COMMUNITY_CYCLE` | `2027-01`. Change it each month. | Set |
+| `CRYPTO_IMPORT_FROM` | `2027-01-01` | Set |
+| `ETH_RPC_URL`, `BASE_RPC_URL` | Optional. A private node URL if the free public nodes stop answering. | Optional |
+| `COMMUNITY_SCORES_VISIBLE` | Leave unset during the pilot. Set to `true` after the go decision. | Later |
+
+The Claude key comes from Netlify's AI Gateway, which sets `ANTHROPIC_API_KEY` for functions. Nothing to add.
+
+A value of `REPLACE_ME` counts as unset. A job with a missing value skips its work and the site shows the committed data.
+
+The five `AIRTABLE_*` variables with the value `REPLACE_ME` belong to the draft intake in PR #5. The site still reads them as fallbacks, but the Primordia variables above take priority.
 
 ## First-time setup, about 45 minutes
 
-1. Create the two Airtable tokens above at airtable.com/create/tokens. Limit each to the Primordia Grants base.
+1. Create one Airtable token at airtable.com/create/tokens. Give it the three scopes above and limit it to the Primordia Grants base. Paste it into `GRANTS_AIRTABLE_TOKEN` in Netlify.
 2. In Donorbox, turn on the API and Zapier add-on. Copy the API key.
 3. In Donorbox, add a custom webhook to this URL, with your token at the end:
 
