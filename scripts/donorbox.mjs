@@ -2,6 +2,8 @@
 // only asks for a pull, so no payload from the internet is ever trusted.
 // API: basic auth (organization email + API key), GET /api/v1/donations,
 // date_from, page, per_page (max 100). Fields per the Donorbox API README.
+import { grantsToken, setting } from './config.mjs';
+
 const DONORBOX = 'https://donorbox.org/api/v1';
 const AIRTABLE = 'https://api.airtable.com/v0';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -71,12 +73,12 @@ export async function existingReferences({ base, token, fetchImpl = fetch }) {
 
 /** Pull recent Donorbox gifts and add the ones Airtable does not have. */
 export async function syncDonorbox({ env = process.env, days = 3, fetchImpl = fetch, log = console } = {}) {
-  const need = ['DONORBOX_EMAIL', 'DONORBOX_API_KEY', 'GRANTS_BASE_ID', 'GRANTS_AIRTABLE_WRITE_TOKEN'];
-  const missing = need.filter((k) => !(env[k] || '').trim());
+  const cfg = { email: setting('DONORBOX_EMAIL', env), apiKey: setting('DONORBOX_API_KEY', env), base: setting('GRANTS_BASE_ID', env), token: grantsToken(env), hook: setting('NETLIFY_BUILD_HOOK_URL', env) };
+  const missing = [['DONORBOX_EMAIL', cfg.email], ['DONORBOX_API_KEY', cfg.apiKey], ['GRANTS_BASE_ID', cfg.base], ['GRANTS_AIRTABLE_TOKEN', cfg.token]].filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) return { ok: false, skipped: true, missing };
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-  const gifts = await fetchDonations({ email: env.DONORBOX_EMAIL, apiKey: env.DONORBOX_API_KEY, since, fetchImpl });
-  const base = env.GRANTS_BASE_ID; const token = env.GRANTS_AIRTABLE_WRITE_TOKEN;
+  const gifts = await fetchDonations({ email: cfg.email, apiKey: cfg.apiKey, since, fetchImpl });
+  const { base, token } = cfg;
   const have = await existingReferences({ base, token, fetchImpl });
   const fresh = gifts.map(donationFields).filter((f) => f && !have.has(f.Reference));
   for (let i = 0; i < fresh.length; i += 10) {
@@ -88,7 +90,7 @@ export async function syncDonorbox({ env = process.env, days = 3, fetchImpl = fe
     if (!res.ok) throw new Error(`Airtable write ${res.status}`);
   }
   for (const f of fresh) log.log(`Donation added: ${f.Reference} ${f.Date} ${f.Net}`);
-  if (fresh.length && (env.NETLIFY_BUILD_HOOK_URL || '').startsWith('https://')) await fetchImpl(env.NETLIFY_BUILD_HOOK_URL, { method: 'POST' });
+  if (fresh.length && cfg.hook.startsWith('https://')) await fetchImpl(cfg.hook, { method: 'POST' });
   return { ok: true, checked: gifts.length, added: fresh.length };
 }
 
