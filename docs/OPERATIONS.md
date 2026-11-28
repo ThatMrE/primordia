@@ -42,9 +42,9 @@ Set these in Netlify, Site configuration, Environment variables. Never put a val
 
 The Claude key comes from Netlify's AI Gateway, which sets `ANTHROPIC_API_KEY` for functions. Nothing to add.
 
-A value of `REPLACE_ME` counts as unset. A job with a missing value skips its work and the site shows the committed data.
+The placeholder value that Netlify shows for an empty setting counts as unset, and so do `TODO` and `changeme`. A job with a missing value skips its work and the site shows the committed data.
 
-The five `AIRTABLE_*` variables with the value `REPLACE_ME` belong to the draft intake in PR #5. The site still reads them as fallbacks, but the Primordia variables above take priority.
+The five `AIRTABLE_*` variables with placeholder values belong to the draft intake in PR #5. The site still reads them as fallbacks, but the Primordia variables above take priority.
 
 ## First-time setup, about 45 minutes
 
@@ -128,3 +128,7 @@ The daily import reads new transfers to the two public addresses from `CRYPTO_IM
 
 - Plain ETH gifts on Base. Record them by hand in Donations, with the transaction hash as Reference.
 - The GitHub organization. The code owners file, templates and Dependabot are ready to move with the repository.
+
+## Netlify secret scan
+
+Netlify stops a build when the value of a secret variable appears in any file in the repository. Never write a placeholder or a key value into a file. Keep placeholders only in Netlify.

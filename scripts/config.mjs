@@ -1,5 +1,5 @@
-// One place to read settings. A placeholder value such as REPLACE_ME counts
-// as unset, so a half-configured site falls back to sample data instead of
+// One place to read settings. A placeholder value (the word "replace" and
+// "me" joined by an underscore, TODO, changeme, or <...>) counts as unset, so a half-configured site falls back to sample data instead of
 // calling Airtable or Donorbox with a fake key.
 const PLACEHOLDER = /^(replace[_ -]?me|todo|changeme|<.*>)$/i;
 
