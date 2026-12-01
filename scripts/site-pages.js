@@ -34,4 +34,3 @@ if (menuToggle) {
   });
   mobileNavigation.addEventListener('change', () => setMenuOpen(false));
 }
-
