@@ -47,11 +47,33 @@ try {
   await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Opening notice overflow');
  }
- assert.equal(await page.locator('form, input, textarea, button[type="submit"]').count(),0,'Applications remain closed until intake is verified');
- assert.match(await page.getByRole('heading',{level:1}).innerText(),/Applications opening at the end of 2026/);
- assert.equal(await page.getByRole('link',{name:/Read the grantee handbook/}).getAttribute('href'),'/grantees');
+ const form = page.locator('form[name="grant-application"]');
+ assert.equal(await form.count(), 1);
+ assert.equal(await form.getAttribute('method'), 'POST');
+ assert.equal(await form.getAttribute('action'), '/thanks');
+ assert.equal(await form.locator('input[name="form-name"]').inputValue(), 'grant-application');
+ assert.equal(await form.locator('.field input, .field textarea').count(), 12);
+ await page.getByRole('button', {name:'Submit application'}).click();
+ assert(await page.locator('.error-summary').isVisible(), 'Empty form shows validation and stays on page');
+ assert.equal(await page.locator('[aria-invalid="true"]').count(), 11);
  assert.equal(await page.getByRole('link',{name:/Explore Cohort 1 projects/}).getAttribute('href'),'/#community-labs');
- console.log('Application opening notice is visible; no form or submission controls are exposed.');
+ for (const field of await form.locator('.field input, .field textarea').all()) {
+  await field.fill((await field.getAttribute('type')) === 'email' ? 'synthetic@example.com' : 'Synthetic application QA');
+ }
+ let payload;
+ await page.route('**/thanks', async route => {
+  if (route.request().method() !== 'POST') return route.continue();
+  payload = new URLSearchParams(route.request().postData());
+  await route.fulfill({status:303,headers:{location:'/thanks'}});
+ });
+ await page.getByRole('button',{name:'Submit application'}).click();
+ await page.waitForURL('**/thanks');
+ assert.equal(payload.get('form-name'),'grant-application');
+ assert.equal(payload.get('email'),'synthetic@example.com');
+ assert.equal(payload.get('bot-field'),'');
+ for (const key of ['project-summary','experimental-plan','success-criteria','prior-work','timeline-milestones','budget-total','lab-access','budget-breakdown','community-impact','applicant-bio']) assert.equal(payload.get(key),'Synthetic application QA');
+ await page.unroute('**/thanks');
+ console.log('Application validation, all POST fields and success redirect passed with intercepted submission; no hosted submission made.');
  for (const width of [375, 1440]) {
   await page.setViewportSize({width,height:1000});
   await page.goto(base+'/review');
