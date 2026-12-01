@@ -35,31 +35,3 @@ if (menuToggle) {
   mobileNavigation.addEventListener('change', () => setMenuOpen(false));
 }
 
-// Native popover supports tap, keyboard activation and Escape; hover is an enhancement.
-const labNoteTrigger = document.querySelector('.lab-note-trigger');
-const labNote = document.getElementById('home-lab-note');
-if (labNoteTrigger && labNote && typeof labNote.showPopover === 'function') {
-  let closeTimer;
-  const cancelClose = () => clearTimeout(closeTimer);
-  const placeNote = () => {
-    const rect = labNoteTrigger.getBoundingClientRect();
-    labNote.style.margin = '0';
-    labNote.style.left = `${Math.max(20, Math.min(rect.left, innerWidth - labNote.offsetWidth - 20))}px`;
-    labNote.style.top = `${Math.max(20, Math.min(rect.bottom + 4, innerHeight - labNote.offsetHeight - 20))}px`;
-  };
-  labNote.addEventListener('toggle', () => { if (labNote.matches(':popover-open')) placeNote(); });
-  labNoteTrigger.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    cancelClose();
-    labNote.showPopover();
-    placeNote();
-  });
-  const scheduleClose = () => {
-    closeTimer = setTimeout(() => {
-      if (!labNote.contains(document.activeElement) && document.activeElement !== labNoteTrigger) labNote.hidePopover();
-    }, 180);
-  };
-  labNoteTrigger.addEventListener('pointerleave', scheduleClose);
-  labNote.addEventListener('pointerenter', cancelClose);
-  labNote.addEventListener('pointerleave', scheduleClose);
-}

@@ -92,6 +92,6 @@
  .apply-hero-links { flex-wrap: wrap; }
 }
 
-.lab-note { display: block; margin-top: 4px; }
-.lab-note-trigger { appearance: none; padding: 8px 0; min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
-.lab-note-content { box-sizing: border-box; max-width: 360px; width: calc(100vw - 40px); padding: 20px; border: 1px solid #9bbeb0; border-radius: 16px; background: #f4faf7; color: #123e37; font: 16px/1.4 'Karla', sans-serif; box-shadow: 0 8px 24px #123e3720; }
+/* Teal focus remains visible for pointer and keyboard users. */
+.apply-hero ~ .section .form input:focus,
+.apply-hero ~ .section .form textarea:focus { border-color: #28796d; outline: 2px solid #28796d; outline-offset: 2px; }
