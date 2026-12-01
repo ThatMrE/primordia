@@ -1,14 +1,19 @@
-# Application launch handoff
+# Application form launch status — 30 November 2026
 
-The public `/apply` page announces applications opening at the end of September 2026. It deliberately contains no form, submission controls, or application script. Keep that notice until hosted intake is verified; do not automatically open applications based only on the date.
+The Apply form is restored from the user-selected immutable deploy `6ab055a7721c6d000816ffac`, preserving all 12 applicant fields and required flags. It uses Netlify Forms (`grant-application`), native POST to `/thanks`, a hidden form-name field and bot-field honeypot. The client script adds accessible error summaries. The text under Submit is removed.
 
-Durable intake is implemented separately in draft PR #5: https://github.com/ThatMrE/primordia/pull/5 . Its `docs/INTAKE-SETUP.md` is the staging setup reference. This UI release does not provision or activate that backend.
+## Email notification activation — pending
 
-## Priority path to a functional application
+The user confirmed `hi@primordiagrants.com` as the notification recipient. The available CLI account does not list the production site, and browser access to notification settings was rejected by browser security policy. No recipient or notification has been configured or verified in this change.
 
-1. Configure an isolated hosted PostgreSQL database with backup/restore, plus an Airtable staging base/table. Put credentials and IDs in Netlify server-side environment variables, never source control or chat. See PR #5 for the exact variable list and access requirements.
-2. Apply the database migration, deploy the staging endpoint, and verify a synthetic application produces a committed database receipt and the matching Airtable record. Preview sync must be run with the operator command because scheduled functions do not run on Deploy Previews.
-3. Verify reload recovery, database outage, lost response and retry, duplicate prevention, failed Airtable sync and replay. Activate CI and confirm hosted checks pass.
-4. Confirm application questions, privacy/retention, production destinations and operational alerts. Connect the public application page to the verified backend in a separate launch change, retaining the opening notice until release is approved.
+Before merging/opening intake:
+1. A site owner verifies Forms detection is enabled and the deploy registers `grant-application` with the complete field list.
+2. In Forms → Submission notifications, add an Email notification scoped to `grant-application`, using `hi@primordiagrants.com`. Complete recipient confirmation if Netlify requires it.
+3. Submit a clearly labelled synthetic application with the team’s permission; verify it is stored in Netlify and the notification arrives in the team inbox. A redirect or a successful build alone does not prove delivery. Do not use real applicant data for testing.
+4. Record the recipient, deployment, test timestamp and inbox confirmation in the private operational handoff.
 
-The public opening notice is covered by the browser smoke check, including absence of form controls. When opening applications, replace that assertion with end-to-end submission and recovery checks against an isolated test destination.
+This path does not activate the separate PostgreSQL/Airtable intake prototypes or publish applications to the public review area. Earlier PR #5 guidance describes a separate backend proposal.
+
+Local verification covers validation, every submitted field and the success redirect through an intercepted POST. It does not prove hosted persistence, spam classification or email delivery.
+
+References: https://docs.netlify.com/manage/forms/setup/ and https://docs.netlify.com/manage/forms/notifications/ .
