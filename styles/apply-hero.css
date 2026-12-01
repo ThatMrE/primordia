@@ -75,19 +75,23 @@
 }
 
 /* Funding criteria: one shared teal surface, preserving the original 2×2 reading order. */
-.funding-criteria .criteria-surface { background: #dcece5; color: #123e37; border-radius: 32px; padding: 48px; }
-.funding-criteria h2 { margin-bottom: 36px; }
-.funding-criteria .grid { gap: 32px 48px; }
+.funding-criteria .criteria-surface { background: #dcece5; color: #123e37; border-radius: 32px; padding: 36px 40px; }
+.funding-criteria h2 { margin-bottom: 24px; }
+.funding-criteria .grid { gap: 20px 40px; }
 .funding-criteria .panel { border: 0; padding: 0; }
-.funding-criteria .panel h3 { font-size: 24px; line-height: 1.2; margin: 0 0 12px; }
-.funding-criteria .panel p { font-size: 20px; line-height: 1.5; }
-.funding-criteria .panel:nth-child(n+3) { border-top: 1px solid #9bbeb0; padding-top: 28px; }
+.funding-criteria .panel h3 { font-size: 24px; line-height: 1.2; margin: 0 0 8px; }
+.funding-criteria .panel p { font-size: 20px; line-height: 1.35; }
+.funding-criteria .panel:nth-child(n+3) { border-top: 1px solid #9bbeb0; padding-top: 20px; }
 @media (max-width: 599px) {
  .funding-criteria .criteria-surface { padding: 28px 24px; border-radius: 24px; }
- .funding-criteria h2 { margin-bottom: 28px; }
- .funding-criteria .grid { gap: 24px; }
- .funding-criteria .panel + .panel { border-top: 1px solid #9bbeb0; padding-top: 24px; }
+ .funding-criteria h2 { margin-bottom: 20px; }
+ .funding-criteria .grid { gap: 20px; }
+ .funding-criteria .panel + .panel { border-top: 1px solid #9bbeb0; padding-top: 20px; }
  .funding-criteria .panel h3 { font-size: 22px; }
  .funding-criteria .panel p { font-size: 18px; }
  .apply-hero-links { flex-wrap: wrap; }
 }
+
+.lab-note { display: block; margin-top: 4px; }
+.lab-note-trigger { appearance: none; padding: 8px 0; min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
+.lab-note-content { box-sizing: border-box; max-width: 360px; width: calc(100vw - 40px); padding: 20px; border: 1px solid #9bbeb0; border-radius: 16px; background: #f4faf7; color: #123e37; font: 16px/1.4 'Karla', sans-serif; box-shadow: 0 8px 24px #123e3720; }
