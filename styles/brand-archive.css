@@ -346,6 +346,103 @@ select {
   filter: saturate(0.62) contrast(1.08);
 }
 
+/* ---------- 4b. SECTION PLATES ------------------------------------------
+   A faint engraving sits behind each major section, the way a plate shows
+   through archival paper. Each one pairs with its section's subject.
+
+   The crosshair pseudo-elements already use ::before and ::after, so the
+   plate rides on the section's own background. A flat cream layer sits
+   over the image and washes it back toward the paper, which keeps the
+   body text at full contrast. Accessibility outranks the texture.
+   ------------------------------------------------------------------------ */
+
+#About,
+#How-it-works,
+#primordium,
+#community-labs {
+  background-color: var(--bg-canvas) !important;
+  background-repeat: no-repeat !important;
+  background-blend-mode: normal, multiply !important;
+}
+
+/* Diatoms and radiolaria, for the section that defines the programme. */
+#About {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.74), rgba(244, 236, 220, 0.74)),
+    url('../assets/imagery/bg-diatoms.webp') !important;
+  background-position: center top, center top !important;
+  background-size: auto, 1100px auto !important;
+}
+
+/* Laboratory glassware, for the five stages of the programme. */
+#How-it-works {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.78), rgba(244, 236, 220, 0.78)),
+    url('../assets/imagery/bg-lab-glassware.webp') !important;
+  background-position: center bottom, center bottom !important;
+  background-size: auto, 1250px auto !important;
+}
+
+/* A germinating seed and its first leaf primordium, for the definition.
+   The subject is the word itself. */
+#primordium {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.70), rgba(244, 236, 220, 0.70)),
+    url('../assets/imagery/bg-seed-primordium.webp') !important;
+  background-position: right center, right center !important;
+  background-size: auto, auto 92% !important;
+}
+
+/* A spreading mycelium, for the cohort and the mission. */
+#community-labs {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.80), rgba(244, 236, 220, 0.80)),
+    url('../assets/imagery/bg-mycelium.webp') !important;
+  background-position: center top, center top !important;
+  background-size: auto, 1400px auto !important;
+}
+
+/* Narrow screens carry less decoration and more reading room. The plate
+   stays, lighter, so the texture never competes with the copy. */
+@media (max-width: 767px) {
+  #About,
+  #How-it-works,
+  #primordium,
+  #community-labs {
+    background-size: auto, 190% auto !important;
+  }
+
+  /* cohort-showcase.css drops the Webflow mobile background on this
+     section with #About.section._2nd-section. That suppression is right
+     for the Webflow asset. The plate is a deliberate background, so this
+     selector carries the same weight to put it back. */
+  #About.section._2nd-section {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.86), rgba(244, 236, 220, 0.86)),
+      url('../assets/imagery/bg-diatoms.webp') !important;
+    background-size: auto, 190% auto !important;
+    background-position: center top, center top !important;
+  }
+
+  #How-it-works {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.88), rgba(244, 236, 220, 0.88)),
+      url('../assets/imagery/bg-lab-glassware.webp') !important;
+  }
+
+  #primordium {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.84), rgba(244, 236, 220, 0.84)),
+      url('../assets/imagery/bg-seed-primordium.webp') !important;
+  }
+
+  #community-labs {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.88), rgba(244, 236, 220, 0.88)),
+      url('../assets/imagery/bg-mycelium.webp') !important;
+  }
+}
+
 /* ---------- 5. NAVIGATION AND FOOTER ------------------------------------ */
 
 .nav-link {
