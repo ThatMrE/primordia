@@ -120,8 +120,37 @@ h4 { font-size: var(--t-h4); }
 .section--paper .note { color: var(--fg2-inv); }
 
 /* .em is a named register, not italics — the DS forbids italics. */
-.em { font-weight: var(--w-bold); color: var(--rgb-red); }
-.red { color: var(--rgb-red); }
+.em { font-weight: var(--w-bold); color: #ff8a8a; }
+:root[data-theme="light"] .em,
+.section--paper .em { color: #9f1212; }
+
+/* Spectrum blue and signal red fail as small text on bone.
+   These link colors clear WCAG AA on void and on bone. */
+a:not(.btn) { color: #8eb4ff; }
+a:not(.btn):hover { color: #ff8a8a; }
+:root[data-theme="light"] a:not(.btn) { color: #1d4ed8; }
+:root[data-theme="light"] a:not(.btn):hover { color: #9f1212; }
+.section--paper a:not(.btn) { color: #1d4ed8; }
+.section--paper a:not(.btn):hover { color: #9f1212; }
+:root[data-theme="light"] .brand,
+:root[data-theme="light"] .brand:hover,
+.section--paper .brand { color: var(--fg1); }
+:root[data-theme="light"] .nav__links a,
+.section--paper .nav__links a { color: var(--fg2); }
+:root[data-theme="light"] .nav__links a:hover,
+:root[data-theme="light"] .nav__links a.is-active,
+.section--paper .nav__links a:hover,
+.section--paper .nav__links a.is-active { color: var(--fg1); }
+:root[data-theme="light"] .footer__col a,
+.section--paper .footer__col a { color: var(--fg2); }
+em, i { color: #ff8a8a; }
+:root[data-theme="light"] em,
+:root[data-theme="light"] i,
+.section--paper em,
+.section--paper i { color: #9f1212; }
+.red { color: #ff8a8a; }
+:root[data-theme="light"] .red,
+.section--paper .red { color: #9f1212; }
 
 /* ============================================================
    4. KICKER — the section register line
@@ -139,7 +168,9 @@ h4 { font-size: var(--t-h4); }
   color: var(--fg3);
 }
 .section--paper .kicker { color: var(--fg3-inv); }
-.kicker .sec { color: var(--rgb-red); }
+.kicker .sec { color: #ff8a8a; }
+.section--paper .kicker .sec,
+:root[data-theme="light"] .kicker .sec { color: #9f1212; }
 
 /* Three equal primaries, in order. The DS restyles bare <i>, so
    reset it here. */
@@ -215,8 +246,8 @@ h4 { font-size: var(--t-h4); }
   font-family: var(--font-mono);
   font-size: var(--t-mono);
   letter-spacing: var(--tr-mono);
-  height: 32px;
-  min-width: 32px;
+  height: 44px;
+  min-width: 44px;
   padding: 0 8px;
   cursor: pointer;
   display: inline-flex;
@@ -267,8 +298,8 @@ h4 { font-size: var(--t-h4); }
 .btn--ghost:hover { background: var(--fg1); color: var(--ground); border-color: var(--fg1); }
 
 /* The signal button — the one red element on the surface. */
-.btn--signal { background: var(--rgb-red); border-color: var(--rgb-red); color: var(--bone); }
-.btn--signal:hover { background: transparent; color: var(--rgb-red); }
+.btn--signal { background: var(--rgb-red); border-color: var(--rgb-red); color: #07080A; }
+.btn--signal:hover { background: #07080A; color: #F2EFE6; border-color: #07080A; }
 
 .btn--sm { padding: 8px 12px; font-size: var(--t-mono-sm); }
 .btn--lg { padding: 16px 28px; font-size: var(--t-mono); }
@@ -421,7 +452,9 @@ h4 { font-size: var(--t-h4); }
   letter-spacing: var(--tr-display);
   line-height: var(--lh-tight);
 }
-.stat .n--red   { color: var(--rgb-red); }
+.stat .n--red   { color: #ff8a8a; }
+:root[data-theme="light"] .stat .n--red,
+.section--paper .stat .n--red { color: #9f1212; }
 .stat .n--green { color: var(--rgb-green); }
 .stat .n--blue  { color: var(--rgb-blue); }
 .stat .l {
@@ -496,7 +529,9 @@ h4 { font-size: var(--t-h4); }
   transition: color var(--motion-snap) var(--ease);
 }
 .faq__q::-webkit-details-marker { display: none; }
-.faq__q:hover { color: var(--rgb-red); }
+.faq__q:hover { color: #ff8a8a; }
+:root[data-theme="light"] .faq__q:hover,
+.section--paper .faq__q:hover { color: #9f1212; }
 
 .faq__q .qi {
   font-family: var(--font-mono);
@@ -689,7 +724,8 @@ h4 { font-size: var(--t-h4); }
 .footer__col ul { list-style: none; margin: var(--s-4) 0 0; padding: 0; }
 .footer__col li { margin-bottom: var(--s-3); }
 .footer__col a { font-size: var(--t-small); color: var(--fg2); }
-.footer__col a:hover { color: var(--rgb-red); }
+.footer__col a:hover { color: #ff8a8a; }
+:root[data-theme="light"] .footer__col a:hover { color: #9f1212; }
 
 .footer__bottom {
   display: flex;
@@ -719,6 +755,16 @@ h4 { font-size: var(--t-h4); }
 
 @media (max-width: 760px) {
   .menu-btn { display: inline-flex; }
+  .nav { flex-wrap: wrap; gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .nav__cta { margin-left: auto; }
+  .brand { min-width: 0; }
+  .word { font-size: 14px; letter-spacing: 0.08em; }
+  .nav__cta .btn--sm { padding: 8px 10px; letter-spacing: 0.06em; }
+  .panel[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+    justify-items: start;
+  }
+  .panel[style*="grid-template-columns"] [style*="text-align:right"] { text-align: left !important; }
 
   /* Collapsed nav drops as a full-width panel under the bar. */
   .nav__links {
@@ -760,8 +806,17 @@ h4 { font-size: var(--t-h4); }
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: var(--motion-instant) !important; animation: none !important; }
+  * { transition-duration: 0.01ms !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Inline signal red and bio green fail as text on bone. */
+:root[data-theme="light"] [style*="--rgb-red"],
+.section--paper [style*="--rgb-red"] { color: #9f1212 !important; }
+:root[data-theme="light"] [style*="--rgb-green"],
+.section--paper [style*="--rgb-green"] { color: #146b4c !important; }
+[style*="--rgb-blue"] { color: #8eb4ff !important; }
+:root[data-theme="light"] [style*="--rgb-blue"],
+.section--paper [style*="--rgb-blue"] { color: #1d4ed8 !important; }
 
 @media print {
   .nav, .footer, .apply-strip, .menu-btn, .theme-btn { display: none; }

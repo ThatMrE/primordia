@@ -1,7 +1,7 @@
 /* Review deck: the homepage's white surface, Karla body copy, Jost headings.
    Readable text never drops below 15px; card reading text is 20px. */
 .review-page { --line: #cad9d1; --wash: #e3eff0; --wash-2: #eef5f1; --ink-2: #3a4a45;
-  --approve: #1f7a5a; --approve-wash: #dff2e8; --reject: #943e32; --reject-wash: #f6e3df; --later: #4f6670; --later-wash: #e6edf0; }
+  --approve: #146b4c; --approve-wash: #dff2e8; --reject: #943e32; --reject-wash: #f6e3df; --later: #4f6670; --later-wash: #e6edf0; }
 .review { padding-bottom: 72px; overflow-x: clip; }
 .review .wrap { max-width: 1160px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

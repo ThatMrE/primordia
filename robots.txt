@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /review
+Disallow: /review/
+Disallow: /image-lab.html
+
+Sitemap: https://primordiagrants.com/sitemap.xml

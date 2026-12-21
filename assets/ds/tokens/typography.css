@@ -26,13 +26,13 @@
   --t-h4:      18px; /* @kind font */
 
   /* ---------- READING SCALE (Futura, sentence case, light) ---------- */
-  --t-lede:  clamp(17px, 2vw, 21px); /* @kind font */
-  --t-body:  15px; /* @kind font */
-  --t-small: 13px; /* @kind font */
+  --t-lede:  clamp(20px, 2vw, 22px); /* @kind font */
+  --t-body:  18px; /* @kind font */
+  --t-small: 16px; /* @kind font */
 
   /* ---------- READOUT SCALE (JetBrains Mono, caps) ---------- */
-  --t-mono:    12px; /* @kind font */
-  --t-mono-sm: 10px; /* @kind font */
+  --t-mono:    14px; /* @kind font */
+  --t-mono-sm: 14px; /* @kind font */
 
   /* ---------- LINE HEIGHT ---------- */
   --lh-display: 0.92; /* @kind other */
