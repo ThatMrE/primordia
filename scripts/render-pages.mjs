@@ -6,17 +6,18 @@ import {
   CRYPTO_ADDRESSES, DEFAULT_DONORBOX, MIN_POOL, OVERHEAD_RATE, backedByGrant, budgetLabel, escapeHtml as h,
   ledgerSummary, money, monthLabel, safeUrl, updatesBySlug,
 } from './site-data.mjs';
+import { socialMeta } from './social-meta.mjs';
 
 const ETH = CRYPTO_ADDRESSES.ethereum;
 const BASE = CRYPTO_ADDRESSES.base;
 
-function page({ title, description, body, styles = [], scripts = [] }) {
+function page({ title, description, path, body, styles = [], scripts = [], robots }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>${h(title)}</title><meta name="description" content="${h(description)}">
-<link rel="icon" href="https://cdn.prod.website-files.com/698f998071bb1cd15550c6e1/699ec9b6c2b6cab7571a2c21_favicon.png">
+${socialMeta({ title, description, path, robots, escapeHtml: h })}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles/site-pages.css"><link rel="stylesheet" href="/styles/site-footer.css">${styles.map((s) => `<link rel="stylesheet" href="${s}">`).join('')}</head><body>
+<link rel="stylesheet" href="/styles/site-pages.css"><link rel="stylesheet" href="/styles/site-footer.css">${styles.map((s) => `<link rel="stylesheet" href="${s}">`).join('')}<link rel="stylesheet" href="/styles/flagship.css"></head><body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><a class="site-wordmark" href="/" aria-label="Primordia home">PRIMORDIA</a><nav aria-label="Main navigation"><a href="/projects">Projects</a><a href="/grantees">Handbook</a><a href="/donate">Donate</a><a class="nav-apply" href="/apply">Apply</a></nav></header>
 <main id="main">
@@ -76,7 +77,7 @@ export function renderProjects({ grants, ledger }) {
   <p>Primordia decides grants every month. Gifts this month set next month's pool.</p>
   <p><a class="btn btn--signal" href="/donate">Donate to the monthly pool</a></p>
 </section>`;
-  return page({ title: 'Funded projects — Primordia Grants', description: `${plural(grants.length, 'experiment', 'experiments')} funded by Primordia, with budgets and monthly progress.`, body, styles: ['/styles/data-pages.css'] });
+  return page({ title: 'Funded projects — Primordia Grants', description: `${plural(grants.length, 'experiment', 'experiments')} funded by Primordia, with budgets and monthly progress.`, path: '/projects', body, styles: ['/styles/data-pages.css'] });
 }
 
 export function renderGrant(g, { updates, backed }) {
@@ -124,7 +125,7 @@ export function renderGrant(g, { updates, backed }) {
     ${timeline}
   </section>
 </article>`;
-  return page({ title: `${g.title} — Primordia Grants`, description: g.summary, body, styles: ['/styles/data-pages.css'] });
+  return page({ title: `${g.title} — Primordia Grants`, description: g.summary, path: `/projects/${g.slug}`, body, styles: ['/styles/data-pages.css'] });
 }
 
 export function renderDonate({ grants, ledger }, today = new Date()) {
@@ -192,7 +193,7 @@ export function renderDonate({ grants, ledger }, today = new Date()) {
   <div class="chain"><p class="lbl">Ethereum mainnet</p><div class="addr"><span id="eth">${ETH}</span><button class="copy" data-target="eth" type="button">Copy</button></div></div>
   <div class="chain"><p class="lbl">Base</p><div class="addr"><span id="base">${BASE}</span><button class="copy" data-target="base" type="button">Copy</button></div></div>
 </section>`;
-  return page({ title: 'Donate — Primordia Grants', description: 'Fund early biology experiments every month. Open ledger of every dollar in and out.', body, styles: ['/styles/data-pages.css'], scripts: ['/scripts/site-pages.js'] });
+  return page({ title: 'Donate — Primordia Grants', description: 'Fund early biology experiments every month. Open ledger of every dollar in and out.', path: '/donate', body, styles: ['/styles/data-pages.css'], scripts: ['/scripts/site-pages.js'] });
 }
 
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -204,5 +205,5 @@ export async function renderSite(outDir, { grants, updates, ledger }) {
   await writeFile(path.join(outDir, 'projects.html'), renderProjects({ grants, ledger }));
   for (const g of grants) await writeFile(path.join(outDir, 'projects', `${g.slug}.html`), renderGrant(g, { updates: byGrant[g.slug] || [], backed: backed[g.slug] || 0 }));
   await writeFile(path.join(outDir, 'donate.html'), renderDonate({ grants, ledger }));
-  return { pages: grants.length + 2 };
+  return { pages: grants.length + 2, paths: ['/projects', '/donate', ...grants.map((g) => `/projects/${g.slug}`)] };
 }

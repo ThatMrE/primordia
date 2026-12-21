@@ -28,14 +28,37 @@ MARK = ('<svg class="mk" viewBox="0 0 100 100" width="%d" height="%d" aria-hidde
         '<circle cx="50" cy="60" r="27" fill="#2E6BFF" style="mix-blend-mode:screen"/>'
         '</g></svg>')
 
-def head(title, desc):
+def social(title, desc, path, robots=None):
+    url = "https://primordiagrants.com/" if path == "/" else "https://primordiagrants.com" + path
+    image = "https://primordiagrants.com/images/primordia_hero_shape.webp"
+    alt = "Primordia hero artwork"
+    robot = ('<meta name="robots" content="'+robots+'">') if robots else ''
+    return (robot
+        + '<link rel="canonical" href="'+url+'">'
+        + '<meta property="og:type" content="website">'
+        + '<meta property="og:site_name" content="Primordia Grants">'
+        + '<meta property="og:title" content="'+title+'">'
+        + '<meta property="og:description" content="'+desc+'">'
+        + '<meta property="og:url" content="'+url+'">'
+        + '<meta property="og:image" content="'+image+'">'
+        + '<meta property="og:image:alt" content="'+alt+'">'
+        + '<meta name="twitter:card" content="summary_large_image">'
+        + '<meta name="twitter:title" content="'+title+'">'
+        + '<meta name="twitter:description" content="'+desc+'">'
+        + '<meta name="twitter:image" content="'+image+'">'
+        + '<meta name="twitter:image:alt" content="'+alt+'">')
+
+def head(title, desc, path, robots=None):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>'+title+'</title><meta name="description" content="'+desc+'">'
+        + social(title, desc, path, robots) +
         '<meta name="theme-color" content="#07080A">'
         '<script>(function(){try{if(localStorage.getItem("pg-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>'
-        '<link rel="icon" href="assets/marks/favicon.svg" type="image/svg+xml">'
+        '<link rel="icon" href="/assets/marks/favicon.svg" type="image/svg+xml">'
+        '<link rel="icon" href="/assets/marks/favicon.png" type="image/png">'
         '<link rel="stylesheet" href="assets/primordia.css?v=3">'
+        '<link rel="stylesheet" href="/styles/flagship.css">'
         '</head><body>')
 
 def nav(active):
@@ -83,7 +106,14 @@ SCRIPT = ("<script>"
     "</script>")
 
 def page(title, desc, active, body):
-    return head(title, desc)+nav(active)+'<main>'+body+'</main>'+FOOTER+SCRIPT+'</body></html>'
+    paths = {"home":"/","about":"/about","grantees":"/grantees","cohort":"/cohort-1","message":"/message","apply":"/apply","fund":"/fund-experiments"}
+    path = paths.get(active, "/")
+    robots = None
+    if title.startswith("Not found"):
+        path, robots = "/404.html", "noindex"
+    elif title.startswith("Thanks"):
+        path = "/thanks"
+    return head(title, desc, path, robots)+nav(active)+'<main>'+body+'</main>'+FOOTER+SCRIPT+'</body></html>'
 
 def kicker(label, section=''):
     s = '<span class="sec">'+section+'</span>' if section else ''
@@ -674,7 +704,12 @@ pages = {
  "thanks.html": page("Thanks — Primordia Grants","Application received.","",thanks_body),
  "404.html": page("Not found — Primordia Grants","Page not found.","",notfound_body),
 }
+# The live white pages are edited by hand. This generator must not replace them.
+HAND_PAGES = {"index.html","apply.html","grantees.html","fund-experiments.html","thanks.html"}
 for name, html in pages.items():
+    if name in HAND_PAGES:
+        print("skip", name)
+        continue
     with io.open(OUT+name,"w",encoding="utf-8") as f: f.write(html)
     print(name, len(html))
 print("done")

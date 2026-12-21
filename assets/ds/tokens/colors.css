@@ -57,10 +57,10 @@
   /* ---------- LAYERED TEXT ---------- */
   --fg1: var(--bone);                  /* primary text on void */
   --fg2: rgba(242,239,230,0.72);       /* secondary on void */
-  --fg3: rgba(242,239,230,0.48);       /* tertiary / metadata on void */
+  --fg3: rgba(242,239,230,0.68);       /* tertiary on void. 0.48 failed WCAG AA */
   --fg1-inv: var(--void);              /* primary text on bone */
   --fg2-inv: rgba(7,8,10,0.70);        /* secondary on bone */
-  --fg3-inv: rgba(7,8,10,0.45);        /* tertiary on bone */
+  --fg3-inv: rgba(7,8,10,0.72);        /* tertiary on bone. 0.45 failed WCAG AA */
 
   /* ---------- PATTERNS ----------
      Borders and headers only — never under body copy. */
@@ -75,4 +75,4 @@
   ); /* @kind other */
 }
 
-::selection { background: var(--rgb-red); color: var(--bone); }
+::selection { background: var(--rgb-red); color: #07080A; }
