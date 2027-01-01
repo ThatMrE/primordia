@@ -22,7 +22,8 @@
     section.style.setProperty('min-height', '0', 'important');
     section.style.setProperty('padding', '0', 'important');
     section.style.setProperty('background-image', 'none', 'important');
-    section.style.setProperty('background', '#ffffff', 'important');
+    // Archival Cream, the brand canvas. The system forbids pure white here.
+    section.style.setProperty('background', '#F4ECDC', 'important');
     section.style.setProperty('overflow', 'hidden', 'important');
 
     clip.style.cssText = 'position:relative!important;width:100%!important;height:' + layoutH + 'px!important;overflow:hidden!important;';

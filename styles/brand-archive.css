@@ -1,0 +1,484 @@
+/* ==========================================================================
+   PRIMORDIA — THE LIVING FIELD ARCHIVE
+   Brand layer for the home page.
+
+   Loads last, over the Webflow export and the earlier override sheets.
+   Tokens come verbatim from the brand guidelines.
+
+   Rules this layer enforces:
+     1. Paper, never pure white. Archival Cream plus a 5% grain.
+     2. Three spot inks per view. Overlapping shapes multiply.
+     3. Swiss archival grid. 1px indigo hairlines, radius 0, crosshairs.
+     4. Four type voices. Antonio, Inter, IBM Plex Mono, EB Garamond.
+
+   Accessibility holds above all of it. Readable text stays at 14px or
+   more, and the accent inks carry shapes, never body copy.
+   ========================================================================== */
+
+:root {
+  /* Paper stocks */
+  --paper-cream: #F4ECDC;
+  --paper-cream-deep: #EAE0CA;
+  --paper-mint: #E7EEE5;
+  --paper-mint-deep: #D9E5D6;
+
+  /* Risograph spot inks */
+  --ink-indigo: #1A243D;
+  --ink-pink: #FF2E93;
+  --ink-teal: #00A896;
+  --ink-gold: #D49B2A;
+  --ink-vermilion: #E5483A;
+
+  /* Semantic surfaces */
+  --bg-canvas: var(--paper-cream);
+  --bg-surface: var(--paper-cream-deep);
+  --text-primary: var(--ink-indigo);
+  --text-muted: rgba(26, 36, 61, 0.72);
+  --border-hairline: rgba(26, 36, 61, 0.85);
+  --border-subtle: rgba(26, 36, 61, 0.22);
+
+  /* Typography */
+  --font-display: 'Antonio', 'Impact', 'Arial Narrow', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-serif: 'EB Garamond', Georgia, serif;
+
+  /* Geometry */
+  --radius: 0px;
+  --grid-line: 1px solid var(--border-hairline);
+}
+
+/* ---------- 1. PAPER AND GRAIN ------------------------------------------ */
+
+html,
+body {
+  background: var(--bg-canvas) !important;
+  color: var(--text-primary) !important;
+}
+
+/* 5% fractal noise over the whole canvas. Decorative, so it is hidden from
+   assistive technology and never intercepts a pointer. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Webflow paints several wrappers white. Bring them back to paper. */
+.section,
+.container,
+.content-div,
+.faq-padding,
+.w-nav,
+.navbar {
+  background-color: transparent !important;
+}
+
+/* ---------- 2. TYPE VOICES ---------------------------------------------- */
+
+/* Voice 1 — display. Antonio, bold, caps, tight. */
+.hero-wordmark,
+.hero-title,
+.h2-78px,
+.h2-60px,
+.h2-32px,
+h1,
+h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  line-height: 0.88 !important;
+  letter-spacing: 0.01em !important;
+  color: var(--text-primary) !important;
+}
+
+/* Voice 2 — reading. Inter. */
+body,
+p,
+li,
+.text-31px,
+.text-30px-v2,
+.text-32px,
+.text-18px,
+.cohort-card-summary,
+.cohort-card-summary p,
+.faq-padding p {
+  font-family: var(--font-sans) !important;
+  color: var(--text-primary) !important;
+}
+
+p,
+li,
+.cohort-card-summary p {
+  color: var(--text-muted) !important;
+}
+
+/* Voice 3 — readout. IBM Plex Mono, caps, tracked.
+   Navigation, buttons, labels and metadata only. */
+.nav-link,
+.button-element,
+.primary-button,
+.cohort-card-button,
+.cohort-visual-label,
+.cohort-card-meta,
+.number,
+.h3-22px {
+  font-family: var(--font-mono) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* A FAQ question is reading text, not metadata. Mono caps slows a reader
+   down, and AGENTS.md puts readability above the aesthetic. Keep Inter and
+   sentence case. The same holds for the dictionary headword. */
+.faq-heading,
+.faq-item .faq-heading {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 17px !important;
+  color: var(--text-primary) !important;
+}
+
+/* 14px floor from AGENTS.md. Mono reads small, so hold the label sizes. */
+.cohort-visual-label,
+.cohort-card-meta,
+.number {
+  font-size: 14px !important;
+}
+
+/* Voice 4 — scientific binomials and Latin terms. EB Garamond italic.
+   Applied by hand with .binomial, never to a whole block. */
+.binomial {
+  font-family: var(--font-serif) !important;
+  font-style: italic !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+/* The dictionary entry is a Latin headword, so it takes the serif voice
+   and keeps its lowercase. The display rule above would set it in caps. */
+.dictionary-entry h2 {
+  font-family: var(--font-serif) !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.1 !important;
+}
+
+.dictionary-entry p,
+.dictionary-entry .dictionary-plural {
+  font-family: var(--font-mono) !important;
+  font-size: 14px !important;
+  letter-spacing: 0.04em !important;
+  color: var(--text-muted) !important;
+}
+
+/* hero.css paints the hero band and the nav pure white. Paper, not white. */
+section.section.hero-section,
+.navbar.w-nav,
+.navbar {
+  background: var(--bg-canvas) !important;
+  color: var(--ink-indigo) !important;
+}
+
+.navbar.w-nav,
+.navbar {
+  border-bottom: var(--grid-line) !important;
+}
+
+/* Hero calls to action, in the archival button system. */
+section.section.hero-section .hero-cta__btn {
+  font-family: var(--font-mono) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  font-size: 15px !important;
+  border: var(--grid-line) !important;
+  border-radius: var(--radius) !important;
+  background: transparent !important;
+  color: var(--ink-indigo) !important;
+  box-shadow: none !important;
+}
+
+section.section.hero-section .hero-cta--fund .hero-cta__btn {
+  background: var(--ink-indigo) !important;
+  color: var(--paper-cream) !important;
+}
+
+section.section.hero-section .hero-cta--apply .hero-cta__btn:hover {
+  background: var(--ink-pink) !important;
+  border-color: var(--ink-pink) !important;
+  color: var(--paper-cream) !important;
+}
+
+section.section.hero-section .hero-cta--fund .hero-cta__btn:hover {
+  background: var(--ink-teal) !important;
+  border-color: var(--ink-teal) !important;
+  color: var(--ink-indigo) !important;
+}
+
+section.section.hero-section .hero-cta__caption {
+  font-family: var(--font-mono) !important;
+  font-size: 14px !important;
+  letter-spacing: 0.04em !important;
+  color: var(--text-muted) !important;
+}
+
+/* hero.css pins the wordmark and the hero title with a three-class
+   selector and pure black. Match that weight to take them back. */
+section.section.hero-section .hero-wordmark,
+section.section.hero-section .hero-title {
+  font-family: var(--font-display) !important;
+  color: var(--ink-indigo) !important;
+  text-transform: uppercase !important;
+}
+
+section.section.hero-section .hero-wordmark {
+  letter-spacing: 0.005em !important;
+  line-height: 0.88 !important;
+}
+
+section.section.hero-section .hero-title {
+  line-height: 0.92 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* ---------- 3. SWISS ARCHIVAL GRID -------------------------------------- */
+
+.work-card,
+.cohort-impact-card,
+.faq-card,
+.content-div,
+.button-element,
+.primary-button,
+.cohort-card-button,
+input,
+textarea,
+select {
+  border-radius: var(--radius) !important;
+  border: var(--grid-line) !important;
+  background-clip: padding-box;
+  box-shadow: none !important;
+}
+
+.work-card,
+.cohort-impact-card,
+.faq-card {
+  background: var(--bg-surface) !important;
+}
+
+/* Registration crosshairs in the corners of each major section. */
+.section {
+  position: relative;
+}
+
+.section::before,
+.section::after {
+  content: '⊕';
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--border-subtle);
+  pointer-events: none;
+}
+
+.section::before { top: 18px; left: 18px; }
+.section::after  { top: 18px; right: 18px; }
+
+.hero-section::before,
+.hero-section::after,
+.footer::before,
+.footer::after { content: none; }
+
+/* ---------- 4. INK DISCIPLINE ------------------------------------------- */
+
+/* Primary action: solid indigo. Secondary: hairline on paper. */
+.primary-button,
+.cohort-card-button {
+  background: var(--ink-indigo) !important;
+  color: var(--paper-cream) !important;
+}
+
+.primary-button:hover,
+.cohort-card-button:hover {
+  background: var(--ink-teal) !important;
+  border-color: var(--ink-teal) !important;
+  color: var(--ink-indigo) !important;
+}
+
+.button-element {
+  background: transparent !important;
+  color: var(--ink-indigo) !important;
+}
+
+.button-element:hover {
+  background: var(--ink-pink) !important;
+  border-color: var(--ink-pink) !important;
+  color: var(--paper-cream) !important;
+}
+
+/* Step numbers carry the one pink mark per card. */
+.number {
+  color: var(--ink-pink) !important;
+}
+
+/* Category chips take teal, the third ink of the view. */
+.cohort-visual-label {
+  background: var(--ink-teal) !important;
+  color: var(--paper-cream) !important;
+  border-radius: var(--radius) !important;
+}
+
+/* Existing artwork keeps its place, and reads as printed ink rather than
+   as a soft gradient. Multiply drops the white box behind each image. */
+.hero-blob__img,
+.home-image-second,
+.hand-crafted-image,
+.card-image {
+  mix-blend-mode: multiply;
+  filter: saturate(0.62) contrast(1.08);
+}
+
+/* ---------- 4b. SECTION PLATES ------------------------------------------
+   A faint engraving sits behind each major section, the way a plate shows
+   through archival paper. Each one pairs with its section's subject.
+
+   The crosshair pseudo-elements already use ::before and ::after, so the
+   plate rides on the section's own background. A flat cream layer sits
+   over the image and washes it back toward the paper, which keeps the
+   body text at full contrast. Accessibility outranks the texture.
+   ------------------------------------------------------------------------ */
+
+#About,
+#How-it-works,
+#primordium,
+#community-labs {
+  background-color: var(--bg-canvas) !important;
+  background-repeat: no-repeat !important;
+  background-blend-mode: normal, multiply !important;
+}
+
+/* Diatoms and radiolaria, for the section that defines the programme. */
+#About {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.74), rgba(244, 236, 220, 0.74)),
+    url('../assets/imagery/bg-diatoms.webp') !important;
+  background-position: center top, center top !important;
+  background-size: auto, 1100px auto !important;
+}
+
+/* Laboratory glassware, for the five stages of the programme. */
+#How-it-works {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.78), rgba(244, 236, 220, 0.78)),
+    url('../assets/imagery/bg-lab-glassware.webp') !important;
+  background-position: center bottom, center bottom !important;
+  background-size: auto, 1250px auto !important;
+}
+
+/* A germinating seed and its first leaf primordium, for the definition.
+   The subject is the word itself. */
+#primordium {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.70), rgba(244, 236, 220, 0.70)),
+    url('../assets/imagery/bg-seed-primordium.webp') !important;
+  background-position: right center, right center !important;
+  background-size: auto, auto 92% !important;
+}
+
+/* A spreading mycelium, for the cohort and the mission. */
+#community-labs {
+  background-image:
+    linear-gradient(rgba(244, 236, 220, 0.80), rgba(244, 236, 220, 0.80)),
+    url('../assets/imagery/bg-mycelium.webp') !important;
+  background-position: center top, center top !important;
+  background-size: auto, 1400px auto !important;
+}
+
+/* Narrow screens carry less decoration and more reading room. The plate
+   stays, lighter, so the texture never competes with the copy. */
+@media (max-width: 767px) {
+  #About,
+  #How-it-works,
+  #primordium,
+  #community-labs {
+    background-size: auto, 190% auto !important;
+  }
+
+  /* cohort-showcase.css drops the Webflow mobile background on this
+     section with #About.section._2nd-section. That suppression is right
+     for the Webflow asset. The plate is a deliberate background, so this
+     selector carries the same weight to put it back. */
+  #About.section._2nd-section {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.86), rgba(244, 236, 220, 0.86)),
+      url('../assets/imagery/bg-diatoms.webp') !important;
+    background-size: auto, 190% auto !important;
+    background-position: center top, center top !important;
+  }
+
+  #How-it-works {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.88), rgba(244, 236, 220, 0.88)),
+      url('../assets/imagery/bg-lab-glassware.webp') !important;
+  }
+
+  #primordium {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.84), rgba(244, 236, 220, 0.84)),
+      url('../assets/imagery/bg-seed-primordium.webp') !important;
+  }
+
+  #community-labs {
+    background-image:
+      linear-gradient(rgba(244, 236, 220, 0.88), rgba(244, 236, 220, 0.88)),
+      url('../assets/imagery/bg-mycelium.webp') !important;
+  }
+}
+
+/* ---------- 5. NAVIGATION AND FOOTER ------------------------------------ */
+
+.nav-link {
+  color: var(--text-primary) !important;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
+  font-size: 14px !important;
+}
+
+.nav-link:hover {
+  border-bottom-color: var(--ink-pink);
+}
+
+.footer {
+  background: var(--paper-cream-deep) !important;
+  border-top: var(--grid-line) !important;
+}
+
+/* ---------- 6. FOCUS ----------------------------------------------------- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ink-teal) !important;
+  outline-offset: 2px !important;
+}
+
+/* ---------- 7. REDUCED MOTION ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
